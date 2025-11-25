@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Repository\ReportRepository;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\CashbookExport;
+use App\Exports\IncomeExport;
+use App\Exports\TrialExport;
 
 class ReportController extends Controller
 {
@@ -19,7 +23,7 @@ class ReportController extends Controller
         return view('Pages.Report.index');
     }
 
-     // CASHBOOK
+    // CASHBOOK
     public function cashbook(Request $req)
     {
         $data = $this->report_repo->cashbook($req->from, $req->to, 5);
@@ -36,7 +40,32 @@ class ReportController extends Controller
     // TRIAL BALANCE
     public function trial(Request $req)
     {
-        $data = $this->report_repo->trialBalance($req->from, $req->to, 5);
+        $data = $this->report_repo->trialBalance($req->from, $req->to,5);
         return view('Pages.Report.trial', $data);
+    }
+
+    // EXPORTS
+    public function exportCashbook(Request $req, $type = 'xlsx')
+    {
+        $from = $req->from;
+        $to   = $req->to;
+
+        return Excel::download(new CashbookExport($from, $to), 'cashbook_report_'.$from.'_'.$to.'.'.$type);
+    }
+
+    public function exportIncome(Request $req, $type = 'xlsx')
+    {
+        $from = $req->from;
+        $to   = $req->to;
+
+        return Excel::download(new IncomeExport($from, $to), 'income_expense_report_'.$from.'_'.$to.'.'.$type);
+    }
+
+    public function exportTrial(Request $req, $type = 'xlsx')
+    {
+        $from = $req->from;
+        $to   = $req->to;
+
+        return Excel::download(new TrialExport($from, $to), 'trial_balance_report_'.$from.'_'.$to.'.'.$type);
     }
 }

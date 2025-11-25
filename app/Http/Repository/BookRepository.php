@@ -56,7 +56,7 @@ class BookRepository
             JournalPosting::create([
                 'journal_entry_id' => $journalEntry->id,
                 'account_id' => $book_purchase_account->id,
-                'debit' =>  $book->purchase_price,
+                'debit' =>  $book->purchase_price * $book->stock,
                 'credit' => 0,
             ]);
 
@@ -65,7 +65,7 @@ class BookRepository
                 'journal_entry_id' => $journalEntry->id,
                 'account_id' => $asset_account->id,
                 'debit' => 0,
-                'credit' => $book->purchase_price,
+                'credit' => $book->purchase_price * $book->stock,
             ]);
 
             DB::commit();
@@ -106,8 +106,8 @@ class BookRepository
                 $creditPosting = JournalPosting::where('journal_entry_id', $journalEntry->id)->where('account_id', $asset_account->id)->first();
 
                 if ($debitPosting && $creditPosting) {
-                    $debitPosting->update(['debit' => $book->purchase_price]);
-                    $creditPosting->update(['credit' => $book->purchase_price]);
+                    $debitPosting->update(['debit' => $book->purchase_price * $book->stock]);
+                    $creditPosting->update(['credit' => $book->purchase_price * $book->stock]);
                 }
             }
 
@@ -156,11 +156,18 @@ class BookRepository
     {
         DB::beginTransaction();
         try {
+
             $cart = Session::get('cart', []);
             $studentId = Session::get('student_id');
 
             if (!empty($cart)) {
+
+                // store cart + student for voucher
+                Session::put('sold_cart', $cart);
+                Session::put('sold_student', Student::find($studentId));
+
                 foreach ($cart as $item) {
+
                     $bookSellHistory = BookSell::create([
                         'book_id'     => $item['book_id'],
                         'student_id'  => $studentId,
@@ -174,7 +181,6 @@ class BookRepository
                         $book->stock -= $item['quantity'];
                         $book->save();
                     }
-
                     //Accounting Logic 
                     $student = Student::find($studentId);
                     $asset_account = Account::where('code', '1001')->first();
@@ -206,11 +212,13 @@ class BookRepository
             }
 
             Session::forget(['cart', 'student_id']);
+
             DB::commit();
+
             return true;
         } catch (\Exception $e) {
             DB::rollBack();
-            logger()->error("Failed to sell book : " . $e->getMessage());
+            logger()->error("Book sell failed: " . $e->getMessage());
             throw new \Exception("Book sell failed.");
         }
     }

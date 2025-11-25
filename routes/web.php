@@ -60,6 +60,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/sell', [BookController::class, 'sellForm'])->name('books.sellForm');
         Route::post('/add-to-session', [BookController::class, 'addToSession'])->name('books.addToSession');
         Route::post('/sell', [BookController::class, 'sell'])->name('books.sell');
+        Route::get('/sell/print', [BookController::class, 'printSellInvoice'])->name('books.print');
         Route::post('/sell/clear', [BookController::class, 'clearCart'])->name('books.clearCart');
         Route::get('/sell/remove/{index}', [BookController::class, 'removeFromSession'])->name('books.removeFromSession');
         Route::get('/sell-history', [BookController::class, 'sellHistory'])->name('books.sellHistory');
@@ -73,6 +74,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [FeeController::class, 'index'])->name('fees.index');
         Route::get('/collect', [FeeController::class, 'collectCreate'])->name('collect.create');
         Route::post('/collect/store', [FeeController::class, 'collectStore'])->name('collect.store');
+        Route::get('/{id}/voucher', [FeeController::class, 'voucher'])->name('fees.voucher');
         Route::get('/{id}', [FeeController::class, 'detail'])->name('fees.detail');
         Route::get('/{id}/collect', [FeeController::class, 'collect'])->name('fees.collect');
         Route::post('/{id}/collect/store', [FeeController::class, 'addCollect'])->name('fees.collect.store');
@@ -84,10 +86,19 @@ Route::middleware('auth')->group(function () {
     Route::prefix('reports')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index')->middleware('staff');
 
+        // Cashbook
         Route::get('/cashbook', [ReportController::class, 'cashbook'])->name('reports.cashbook');
+        Route::get('/cashbook/export/{type?}', [ReportController::class, 'exportCashbook'])->name('reports.cashbook.export');
+
+        // Income
         Route::get('/income', [ReportController::class, 'income'])->name('reports.income');
+        Route::get('/income/export/{type?}', [ReportController::class, 'exportIncome'])->name('reports.income.export');
+
+        // Trial Balance
         Route::get('/trial-balance', [ReportController::class, 'trial'])->name('reports.trial');
+        Route::get('/trial-balance/export/{type?}', [ReportController::class, 'exportTrial'])->name('reports.trial.export');
     });
+
 
     //Dashboard
     Route::prefix('dashboard')->middleware('staff')->group(function () {

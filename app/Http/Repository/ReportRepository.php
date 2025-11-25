@@ -74,37 +74,42 @@ class ReportRepository
     }
 
     // INCOME & EXPENSE REPORT
-    public function incomeExpense($from, $to, $perPage)
-    {
-        $from = $from ? Carbon::parse($from) : now()->startOfMonth();
-        $to   = $to ? Carbon::parse($to)->endOfDay() : now()->endOfMonth();
+    public function incomeExpense($from, $to, $perPage = null, $forExport = false)
+{
+    $from = $from ? Carbon::parse($from) : now()->startOfMonth();
+    $to   = $to ? Carbon::parse($to)->endOfDay() : now()->endOfMonth();
 
-        $accounts = Account::whereIn('type', ['revenue', 'expense'])
-            ->paginate($perPage);
-
-        $data = $accounts->map(function ($acc) use ($from, $to) {
-
-            $debit = JournalPosting::join('journal_entries', 'journal_entries.id', '=', 'journal_postings.journal_entry_id')
-                ->where('account_id', $acc->id)
-                ->whereBetween('date', [$from, $to])
-                ->sum('debit');
-
-            $credit = JournalPosting::join('journal_entries', 'journal_entries.id', '=', 'journal_postings.journal_entry_id')
-                ->where('account_id', $acc->id)
-                ->whereBetween('date', [$from, $to])
-                ->sum('credit');
-
-            return [
-                'name' => $acc->name,
-                'type' => $acc->type,
-                'debit' => $debit,
-                'credit' => $credit,
-                'net' => $credit - $debit,
-            ];
-        });
-
-        return compact('data', 'accounts', 'from', 'to');
+    if ($forExport) {
+        // Export → get all accounts
+        $accounts = Account::whereIn('type', ['revenue', 'expense'])->get();
+    } else {
+        // UI → paginate
+        $accounts = Account::whereIn('type', ['revenue', 'expense'])->paginate($perPage);
     }
+
+    $data = $accounts->map(function ($acc) use ($from, $to) {
+        $debit = JournalPosting::join('journal_entries', 'journal_entries.id', '=', 'journal_postings.journal_entry_id')
+            ->where('account_id', $acc->id)
+            ->whereBetween('date', [$from, $to])
+            ->sum('debit');
+
+        $credit = JournalPosting::join('journal_entries', 'journal_entries.id', '=', 'journal_postings.journal_entry_id')
+            ->where('account_id', $acc->id)
+            ->whereBetween('date', [$from, $to])
+            ->sum('credit');
+
+        return [
+            'name' => $acc->name,
+            'type' => $acc->type,
+            'debit' => $debit,
+            'credit' => $credit,
+            'net' => $credit - $debit,
+        ];
+    });
+
+    return compact('data', 'accounts', 'from', 'to');
+}
+
 
     // TRIAL BALANCE
     public function trialBalance($from, $to, $perPage)

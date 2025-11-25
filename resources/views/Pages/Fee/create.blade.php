@@ -10,7 +10,7 @@
 
         <div class="card-body p-4">
 
-            <form action="{{ route('collect.store') }}" method="POST" class="row g-4">
+            <form action="{{ route('collect.store') }}" method="POST" id="feeForm" class="row g-4">
                 @csrf
 
                 <!-- Student -->
@@ -152,17 +152,26 @@
 
                 <!-- Buttons -->
                 <div class="col-12 text-end mt-3 d-flex justify-content-end gap-2">
+
                     <!-- Back Button -->
-                    <a href="{{ url()->previous() }}" class="btn btn-secondary px-4 py-2 rounded-3 shadow-sm fw-semibold">
+                    <a href="{{ url()->previous() }}"
+                        class="btn btn-secondary px-4 py-2 rounded-3 shadow-sm fw-semibold d-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
                         Back
                     </a>
 
-                    <!-- Submit Button -->
-                    <button class="btn btn-primary px-4 py-2 rounded-3 shadow-sm fw-semibold">
+                    <!-- Save Fee Only -->
+                    <button name="action" value="save" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm fw-semibold d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle"></i>
                         Save Fee
                     </button>
-                </div>
 
+                    <!-- Save Fee & Voucher -->
+                    <button name="action" value="save_print" onclick="saveAndPrint()" id="savePrintBtn" class="btn btn-success px-4 py-2 rounded-3 shadow-sm fw-semibold d-flex align-items-center gap-2">
+                        <i class="bi bi-printer"></i>
+                        Save & Print
+                    </button>
+                </div>
             </form>
 
         </div>
@@ -257,6 +266,58 @@
     // if user clicks class dropdown manually (only possible if enabled)
     document.getElementById('classDropdown').addEventListener('click', function() {
         if (this.disabled) this.blur(); // prevent opening dropdown if disabled
+    });
+
+    //print voucher and save fee
+    async function saveAndPrint() {
+        const form = document.getElementById('feeForm');
+        const formData = new FormData(form);
+        const savePrintBtn = document.getElementById('savePrintBtn');
+
+        // Add print action to form data
+        formData.append('action', 'save_print');
+
+        // Show loading state
+        savePrintBtn.disabled = true;
+        savePrintBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+        try {
+            const response = await fetch("{{ route('collect.store') }}", {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+
+                // Open voucher in new tab
+                window.open(result.voucher_url, '_blank');
+
+                // Redirect to index page
+                window.location.href = result.redirect_url;
+            } else {
+                alert(result.message);
+            }
+        } catch (error) {
+            alert('An error occurred: ' + error.message);
+        } finally {
+            // Reset button
+            savePrintBtn.disabled = false;
+            savePrintBtn.innerHTML = 'Save & Print';
+        }
+    }
+
+    // Regular form submission handler
+    document.getElementById('feeForm').addEventListener('submit', function(e) {
+        // Only handle regular save, print is handled by saveAndPrint function
+        if (!e.submitter || e.submitter.value !== 'save_print') {
+            return; // Let form submit normally
+        }
     });
 </script>
 @endpush

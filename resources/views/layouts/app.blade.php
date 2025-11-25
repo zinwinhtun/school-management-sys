@@ -64,14 +64,17 @@
                     <i class="bi bi-gear-fill"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="dropdown-header text-muted small">{{Auth::user()->name}}</li>
                     <li class="dropdown-header text-muted small">{{ Auth::user()->email }}</li>
                     <li>
                         <hr class="dropdown-divider">
                     </li>
                     <li>
+                        @if(auth()->user()->role == 'admin')
                         <a class="dropdown-item" href="{{ route('profile.show') }}">
                             <i class="bi bi-person me-2"></i>Profile
                         </a>
+                        @endif
                     </li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">

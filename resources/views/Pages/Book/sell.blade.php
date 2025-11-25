@@ -27,8 +27,9 @@
                             <button class="btn btn-light w-100 text-start dropdown-toggle border rounded-3 py-2 shadow-sm
                                 @error('student_id') is-invalid @enderror"
                                 type="button" id="studentDropdownBtn" data-bs-toggle="dropdown">
-                                <span id="selectedStudent" class="{{ old('student_id') ? 'text-dark' : 'text-secondary' }}">
-                                    {{ old('student_name', 'Select student') }}
+                                <span id="selectedStudent"
+                                    class="{{ session('student_id') ? 'text-dark' : 'text-secondary' }}">
+                                    {{ session('student_name') ?? 'Select student' }}
                                 </span>
                             </button>
 
@@ -169,11 +170,16 @@
             @if(session('cart'))
             <div class="d-flex justify-content-end gap-2 mt-3 flex-wrap">
                 {{-- Save --}}
-                <form action="{{ route('books.sell') }}" method="POST" class="m-0 p-0">
+                <form action="{{ route('books.sell') }}" method="POST" class="m-0 p-0" id="sellForm">
                     @csrf
                     <input type="hidden" name="student_id" value="{{ session('student_id') }}">
-                    <button type="submit" class="btn btn-primary">
+
+                    <button type="submit" name="action" value="save" class="btn btn-primary">
                         <i class="bi bi-save"></i> Sell
+                    </button>
+
+                    <button type="button" onclick="sellAndPrint()" id="sellPrintBtn" class="btn btn-success">
+                        <i class="bi bi-printer"></i> Sell & Print
                     </button>
                 </form>
 
@@ -250,6 +256,58 @@
         // Book dropdown
         setupSearch('bookSearch', 'book-option');
         setupSelection('book-option', 'book_id', 'selectedBook');
+    });
+
+    // Sell and Print function
+    async function sellAndPrint() {
+        const form = document.getElementById('sellForm');
+        const formData = new FormData(form);
+        const btn = document.getElementById('sellPrintBtn');
+
+        // Add print action
+        formData.append('action', 'save_print');
+
+        // Disable button + loading UI
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+        try {
+            const response = await fetch("{{ route('books.sell') }}", {
+                method: "POST",
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+
+                // Open voucher
+                window.open(result.voucher_url, '_blank');
+
+                // redirect index
+                window.location.href = result.redirect_url;
+            } else {
+                alert(result.message);
+            }
+
+        } catch (error) {
+            alert("Error: " + error.message);
+
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-printer"></i> Sell & Print';
+        }
+    }
+
+    // Prevent regular form submit from catching print request
+    document.getElementById('sellForm').addEventListener('submit', function(e) {
+        if (!e.submitter || e.submitter.value !== 'save') {
+            return;
+        }
     });
 </script>
 @endpush
