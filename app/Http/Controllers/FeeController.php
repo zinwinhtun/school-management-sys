@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 
+use App\Models\Fees;
 use App\Models\Student;
 use App\Models\ClassType;
+use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Repository\FeeRepository;
 use App\Http\Requests\Fee\CreateRequest;
-use App\Models\Fees;
-use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class FeeController extends Controller
@@ -66,15 +67,32 @@ class FeeController extends Controller
                 ]);
             }
 
-            $this->fee_repo->collect($data);
+            $fee = $this->fee_repo->collect($data);
 
-            return redirect()->route('fees.index')->with('success', 'New Fee Collect Successfully!');
+            // For AJAX requests or print requests
+            if ($request->ajax() || $request->action === 'save_print') {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'New Fee Collected Successfully!',
+                    'voucher_url' => route('fees.voucher', ['id' => $fee->id, 'type' => 'collect']),
+                    'redirect_url' => route('fees.index')
+                ]);
+            }
+
+            return redirect()->route('fees.index')->with('success', 'New Fee Collected Successfully!');
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
             return back()->with('error', $e->getMessage())->withInput();
         }
     }
+
 
 
     public function detail($id)
@@ -103,32 +121,94 @@ class FeeController extends Controller
                 'note'  => 'nullable|string',
             ]);
 
-            $this->fee_repo->addCollect($id, $data);
-            return redirect()->route('fees.index')->with('success', 'Fee Collect Successfully!');
+            $fee = $this->fee_repo->addCollect($id, $data);
+
+             // For AJAX requests or print requests
+            if ($request->ajax() || $request->action === 'save_print') {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'New Fee Collected Successfully!',
+                    'voucher_url' => route('fees.voucher', ['id' => $id, 'type' => 'collect']),
+                    'redirect_url' => route('fees.index')
+                ]);
+            }
+
+            // Regular form submission without print
+            return redirect()->route('fees.index')->with('success', 'Fee Collected Successfully!');
         } catch (\Exception $e) {
+            // AJAX error response
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+
+            // Regular error response
             return back()->with('error', $e->getMessage())->withInput();
         }
     }
 
     public function refund($id)
     {
-        $fee = Fees::with('student','class')->findOrFail($id);
-        return view('Pages.Fee.refund',compact('fee'));
+        $fee = Fees::with('student', 'class')->findOrFail($id);
+        return view('Pages.Fee.refund', compact('fee'));
     }
 
-    public function addRefund(Request $request , $id)
-    {
-        try {
-            $data = $request->validate([
-                'amount'  => 'required|numeric|min:0',
-                'note'  => 'nullable|string',
-            ]);
+    public function addRefund(Request $request, $id)
+{
+    try {
+        $data = $request->validate([
+            'amount'  => 'required|numeric|min:0',
+            'note'  => 'nullable|string',
+        ]);
 
-            $this->fee_repo->addRefund($id, $data);
-            return redirect()->route('fees.index')->with('success', 'Fee Refund Successfully!');
-        } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage())->withInput();
+        $fee = $this->fee_repo->addRefund($id, $data);
+
+        // For AJAX requests or print requests
+            if ($request->ajax() || $request->action === 'save_print') {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Fee Refunded Successfully!',
+                    'voucher_url' => route('fees.voucher', ['id' => $id, 'type' => 'refund']),
+                    'redirect_url' => route('fees.index')
+                ]);
+            }
+
+        // Regular form submission
+        return redirect()->route('fees.index')->with('success', 'Fee Refunded Successfully!');
+        
+    } catch (\Exception $e) {
+        // AJAX error response
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
         }
+        
+        // Regular error response
+        return back()->with('error', $e->getMessage())->withInput();
     }
+}
 
+    public function voucher($id)
+    {
+        $fee = Fees::with(['student', 'class', 'fee_history'])->findOrFail($id);
+
+        $type = request()->get('type', 'collect');
+
+        $history = $fee->fee_history->where('type', $type)->sortByDesc('created_at')->first();
+        // Generate unique voucher number G-{date}-{rundom number 5}
+        $voucherNo = 'G-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), 0, 5));
+
+        $pdf = Pdf::loadView('Pages.Export.Fee.voucher', [
+            'fee' => $fee,
+            'history' => $history,
+            'type' => $type,
+            'voucherNo' => $voucherNo,
+        ])->setPaper('A4', 'portrait');
+
+        return $pdf->stream("voucher_for_{$fee->student->name}_{$voucherNo}.pdf");
+    }
 }

@@ -23,6 +23,14 @@
                 <i class="bi bi-filter"></i> Filter
             </button>
         </div>
+        <div class="d-flex gap-2 ">
+            <a href="{{ route('reports.cashbook.export', ['type' => 'xlsx', 'from' => request('from'), 'to' => request('to')]) }}" class="btn btn-success btn-sm">
+                Export Excel
+            </a>
+            <a href="{{ route('reports.cashbook.export', ['type' => 'csv', 'from' => request('from'), 'to' => request('to')]) }}" class="btn btn-info btn-sm">
+                Export CSV
+            </a>
+        </div>
     </form>
 
     <div class="card shadow-sm border-0 rounded-4">

@@ -9,6 +9,7 @@ use App\Models\ClassType;
 use Illuminate\Http\Request;
 use App\Http\Requests\Book\CreateRequest;
 use App\Http\Requests\Book\UpdateRequest;
+use Illuminate\Support\Facades\Session; 
 
 class BookController extends Controller
 {
@@ -103,8 +104,33 @@ class BookController extends Controller
 
     public function sell(Request $request)
     {
-        $this->bookRepository->sell();
-        return redirect()->route('books.index')->with('success', 'Books sold successfully!');
+        try {
+
+            $record = $this->bookRepository->sell();
+
+            // For AJAX + print
+            if ($request->ajax() || $request->action === 'save_print') {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Books sold successfully!',
+                    'voucher_url' => route('books.print'),
+                    'redirect_url' => route('books.index')
+                ]);
+            }
+
+            // Normal submission
+            return redirect()->route('books.index')->with('success', 'Books sold successfully!');
+        } catch (\Exception $e) {
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', $e->getMessage())->withInput();
+        }
     }
 
     public function removeFromSession($index)
@@ -149,5 +175,26 @@ class BookController extends Controller
         $books = Book::all();
 
         return view('Pages.Book.history', compact('sells', 'students', 'books'));
+    }
+
+    public function printSellInvoice()
+    {
+        $cart = Session::get('sold_cart');   // saved before clearing
+        $student = Session::get('sold_student');
+
+        if (!$cart || !$student) {
+            abort(404, 'No voucher data found.');
+        }
+
+        $voucherNo = 'G-B-' . now()->format('dmYHis');
+        
+        //print 
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('Pages.Export.Book.voucher', [
+            'cart' => $cart,
+            'student' => $student,
+            'voucherNo' => $voucherNo,
+        ])->setPaper('A4', 'portrait');
+
+        return $pdf->stream("voucher_for_{$student->name}_{$voucherNo}.pdf");
     }
 }
