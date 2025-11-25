@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid py-4">
+<div class="container-fluid">
 
     <!-- Header -->
     <div class="container-fluid mb-4 px-2 px-sm-3 px-md-4">
@@ -68,6 +68,9 @@
                                 <th>Amount</th>
                                 <th>Note</th>
                                 <th>Date</th>
+                                @if(auth()->user()->role == "admin")
+                                    <th>Created By</th>
+                                @endif
                                 <th class="text-center" style="width: 150px;">Actions</th>
                             </tr>
                         </thead>
@@ -87,6 +90,9 @@
                                 <td><span class="fw-semibold text-primary">{{ number_format($expense->amount, 0) }} MMK</span></td>
                                 <td><span class="text-muted small">{{ \Illuminate\Support\Str::limit($expense->note, 20) ?? '-' }}</span></td>
                                 <td><span class="text-muted small">{{ $expense->created_at->format('Y-m-d') }}</span></td>
+                                @if(auth()->user()->role == "admin")
+                                    <td>{{$expense->user->name}}</td>
+                                @endif
 
                                 <td class="text-center">
                                     <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-1">

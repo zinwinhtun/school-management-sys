@@ -67,7 +67,7 @@ Route::middleware('auth')->group(function () {
     });
 
     //Expense
-    Route::resource('expenses', ExpenseController::class)->middleware('staff');
+    Route::resource('expenses', ExpenseController::class);
 
     //Fee Collection
     Route::prefix('fees')->group(function () {

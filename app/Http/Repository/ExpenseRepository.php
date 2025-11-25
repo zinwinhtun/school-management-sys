@@ -3,6 +3,7 @@
 namespace App\Http\Repository;
 
 use Exception;
+use App\Models\User;
 use App\Models\Account;
 use App\Models\Expenses;
 use App\Models\JournalEntry;
@@ -23,11 +24,22 @@ class ExpenseRepository
     {
         $query = $this->model::with('user')->latest();
 
-        if ($search) {
-            $query->where('title', 'like', "%{$search}%");
+        $admin_id = User::where('role', 'admin')->get('id');
+        // Role check not to show expenses created by admin when logged in user is not admin
+        if (auth()->user()->role !== 'admin') {
+            $query->whereNotIn('user_id', $admin_id);
         }
 
-        return $query->paginate(10);
+        // Search filter
+        if ($search) {
+            $query->where('title', 'like', "%{$search}%")
+                ->orWhere('amount', 'like', "%{$search}%")
+                ->orWhereHas('user', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                });
+        }
+
+        return $query->paginate(5);
     }
 
 

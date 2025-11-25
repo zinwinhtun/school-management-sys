@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid py-4">
+<div class="container-fluid">
 
     <!-- Header -->
     <div class="container-fluid mb-4 px-3">

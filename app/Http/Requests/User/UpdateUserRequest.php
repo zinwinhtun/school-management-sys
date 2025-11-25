@@ -24,8 +24,8 @@ class UpdateUserRequest extends FormRequest
         $userId = $this->route('user')->id;
 
         return [
-            'name' => 'required|string|max:255',
-            'email' => "required|email|unique:users,email,{$userId}",
+            'name' => 'required|string|max:255|unique:users,name,' . $userId,
+            'email' => "nullable|email",
             'role' => 'required|string',
             'password' => 'nullable|confirmed|min:8',
         ];

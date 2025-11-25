@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
+<div class="container">
 
     <h3 class="mb-4 fw-bold">
         <i class="bi bi-file-earmark-bar-graph"></i> Reports
