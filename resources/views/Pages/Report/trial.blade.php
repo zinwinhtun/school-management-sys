@@ -2,10 +2,10 @@
 
 @section('content')
 
-<div class="container py-4">
+<div class="container">
 
     <h3 class="fw-bold mb-2">
-        <i class="bi bi-balance-scale"></i> Trial Balance
+        <i class="bi bi-sliders2-vertical"></i> Trial Balance
     </h3>
     <div class="d-flex gap-2 mb-3">
         <a href="{{ route('reports.trial.export', ['type' => 'xlsx', 'from' => request('from'), 'to' => request('to')]) }}" class="btn btn-success btn-sm">

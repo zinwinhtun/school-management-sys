@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container py-4">
+<div class="container">
 
     <h3 class="fw-bold mb-4">
         <i class="bi bi-journal-text"></i> Cashbook Report
