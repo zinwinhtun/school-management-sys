@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid py-4">
+<div class="container-fluid ">
     <!-- Header Section -->
-<div class="container-fluid mb-4">
+<div class="container-fluid mb-2">
     <div class="row">
         <div class="col-12">
             <div class="card border-0 shadow-sm p-3 rounded-4">
@@ -235,11 +235,11 @@
 <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
-            <div class="modal-header bg-warning text-dark">
-                <h5 class="modal-title" id="editUserModalLabel">
+            <div class="modal-header bg-indigo  text-dark">
+                <h5 class="modal-title text-light" id="editUserModalLabel">
                     <i class="bi bi-pencil-square me-2"></i>Edit User
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close text-light" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="editUserForm" method="POST">
                 @csrf
@@ -268,7 +268,7 @@
                 </div>
                 <div class="modal-footer border-0 bg-light rounded-bottom">
                     <button type="button" class="btn btn-lg btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-lg btn-warning text-dark rounded-pill px-4">
+                    <button type="submit" class="btn btn-lg btn-primary text-light rounded-pill px-4">
                         <i class="bi bi-check-circle me-2"></i>Update User
                     </button>
                 </div>

@@ -1,6 +1,6 @@
 @import 'bootstrap';
 @import 'bootstrap-icons';
-@import 'toastr/build/toastr.css'; 
+@import 'toastr/build/toastr.css';
 
 /* Custom styles - keep it minimal */
 .bg-indigo {
@@ -27,7 +27,7 @@
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 /* Pagination Styles */

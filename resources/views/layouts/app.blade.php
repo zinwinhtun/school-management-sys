@@ -9,14 +9,19 @@
 
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
 </head>
 
 <body class="bg-light min-vh-100 d-flex">
 
     <!-- Sidebar -->
     <aside class="bg-indigo text-white d-none d-md-flex flex-column justify-between" style="width: 260px;">
-        <div>
-            <div class="p-4 text-center fw-bold fs-5 border-bottom border-indigo-400">GLORY</div>
+        <div class="p-4 text-center border-bottom border-indigo-400">
+    <img src="{{ Vite::asset('resources/images/glory.svg') }}" 
+         alt="GLORY Logo"
+         class="img-fluid"
+         style="max-width: 140px;">
+</div>
             <nav class="mt-4">
                 <a href="{{ route('dashboard') }}" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
                     <i class="bi bi-speedometer2 me-2"></i>Dashboard
@@ -27,7 +32,7 @@
                 <a href="{{ route('student.index') }}" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
                     <i class="bi bi-person-vcard me-2"></i>Students
                 </a>
-                <a href="#" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
+                <a href="{{route('fees.index')}}" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
                     <i class="bi bi-cash-coin me-2"></i>Fees
                 </a>
                 <a href="{{route('books.index')}}" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
@@ -36,7 +41,7 @@
                 <a href="{{route('expenses.index')}}" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
                     <i class="bi bi-graph-down me-2"></i>Expenses
                 </a>
-                <a href="#" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
+                <a href="{{route('reports.index')}}" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
                     <i class="bi bi-bar-chart me-2"></i>Reports
                 </a>
             </nav>
@@ -63,14 +68,17 @@
                     <i class="bi bi-gear-fill"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="dropdown-header text-muted small">{{Auth::user()->name}}</li>
                     <li class="dropdown-header text-muted small">{{ Auth::user()->email }}</li>
                     <li>
                         <hr class="dropdown-divider">
                     </li>
                     <li>
+                        @if(auth()->user()->role == 'admin')
                         <a class="dropdown-item" href="{{ route('profile.show') }}">
                             <i class="bi bi-person me-2"></i>Profile
                         </a>
+                        @endif
                     </li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
@@ -92,7 +100,12 @@
     <!-- Mobile Sidebar -->
     <div class="offcanvas offcanvas-start d-md-none" tabindex="-1" id="mobileSidebar">
         <div class="offcanvas-header bg-indigo text-white">
-            <h5 class="offcanvas-title">GLORY</h5>
+            <div class="offcanvas-title">
+                <img src="{{ Vite::asset('resources/images/glory.svg') }}"
+                        alt="GLORY Logo"
+                        class="img-fluid"
+                        style="max-width: 120px; height: auto !important; display:block;">
+            </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
         <div class="offcanvas-body bg-indigo text-white p-0">
@@ -106,7 +119,7 @@
                 <a href="{{ route('student.index') }}" class="nav-link text-white py-3 px-4 border-bottom border-indigo-400">
                     <i class="bi bi-person-vcard me-2"></i>Students
                 </a>
-                <a href="#" class="nav-link text-white py-3 px-4 border-bottom border-indigo-400">
+                <a href="{{route('fees.index')}}" class="nav-link text-white py-3 px-4 border-bottom border-indigo-400">
                     <i class="bi bi-cash-coin me-2"></i>Fees
                 </a>
                 <a href="{{route('books.index')}}" class="nav-link text-white py-3 px-4 border-bottom border-indigo-400">
@@ -115,7 +128,7 @@
                 <a href="{{route('expenses.index')}}" class="nav-link text-white py-3 px-4 border-bottom border-indigo-400">
                     <i class="bi bi-graph-down me-2"></i>Expenses
                 </a>
-                <a href="#" class="nav-link text-white py-3 px-4 border-bottom border-indigo-400">
+                <a href="{{ route('reports.index') }}" class="nav-link text-white py-3 px-4 border-bottom border-indigo-400">
                         <i class="bi bi-bar-chart me-2"></i>Reports
                 </a>
                     <a href="{{ route('profile.show') }}" class="nav-link text-white py-3 px-4 border-bottom border-indigo-400">

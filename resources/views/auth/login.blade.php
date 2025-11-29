@@ -14,12 +14,13 @@
             <div class="card-body p-5">
                 <!-- Logo -->
                 <div class="text-center mb-4">
-                    <i class="bi bi-safe-fill text-primary" style="font-size: 3rem;"></i>
+                    <img src="{{ Vite::asset('resources/images/glory.svg') }}" 
+                         alt="GLORY Logo"
+                         class="img-fluid text-center mx-auto"
+                         style="max-width: 170px; height: auto !important; display:block;">
                 </div>
 
-                <h2 class="text-center h3 fw-bold text-dark mb-4">GLORY</h2>
-
-                <!-- Session Status -->
+                 <!-- Session Status -->
                 @if(session('status'))
                     <div class="alert alert-success alert-dismissible fade show text-center mb-4" role="alert">
                         {{ session('status') }}
@@ -31,14 +32,14 @@
                 <form method="POST" action="{{ route('login') }}">
                     @csrf
 
-                    <!-- Email -->
+                    <!-- Name -->
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}"
+                        <label for="name" class="form-label">User Name</label>
+                        <input id="name" name="name" type="name" value="{{ old('name') }}"
                             required autofocus
-                            class="form-control @error('email') is-invalid @enderror"
-                            placeholder="Enter your email">
-                        @error('email')
+                            class="form-control @error('name') is-invalid @enderror"
+                            placeholder="Enter your user name">
+                        @error('name')
                             <div class="invalid-feedback">
                                 {{ $message }}
                             </div>
@@ -63,13 +64,6 @@
                         </div>
                     </div>
 
-                    <!-- Remember Me -->
-                    <div class="mb-3 form-check">
-                        <input id="remember_me" type="checkbox" name="remember"
-                            class="form-check-input">
-                        <label for="remember_me" class="form-check-label">Remember me</label>
-                    </div>
-
                     <!-- Submit -->
                     <div class="d-grid gap-2 mt-4">
                         <button type="submit" class="btn btn-primary btn-lg">
@@ -78,15 +72,6 @@
                         </button>
                     </div>
                 </form>
-
-                <!-- Additional Links -->
-                <div class="text-center mt-4">
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-decoration-none">
-                            Forgot your password?
-                        </a>
-                    @endif
-                </div>
             </div>
         </div>
     </div>
