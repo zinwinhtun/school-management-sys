@@ -29,6 +29,15 @@ class FeeRepository
 
         try {
 
+            //paid amount will be equal to amount while creating fee
+            if ($data['amount'] <= 0) {
+                throw new \Exception("Amount must be greater than zero.");
+            }
+
+            if($data['amount'] > $data['total_amount']) {
+                throw new \Exception("Paid amount cannot exceed total amount.");
+            }
+
             $fee = $this->model::create($data);
 
             $this->feeHistory::create([
@@ -94,6 +103,12 @@ class FeeRepository
                 throw new \Exception("Paid amount cannot exceed total amount.");
             }
 
+            if ($data['amount'] <= 0) {
+                throw new \Exception("Amount must be greater than zero.");
+            }
+
+            
+
             $newCollect = $this->feeHistory::create([
                 'fee_id' => $fee->id,
                 'amount' => $data['amount'],
@@ -152,8 +167,12 @@ class FeeRepository
                 'full_paid'   => $isFullPaid,
             ]);
 
-            if ($data['amount'] > $fee->total_amount) {
-                throw new \Exception("Paid amount cannot exceed total amount.");
+            if ($data['amount'] < 0) {
+                throw new \Exception("Amount must be greater than zero.");
+            }
+
+            if ($data['amount'] > $fee->paid_amount) {
+                throw new \Exception("Refund amount cannot exceed paid amount.");
             }
 
             $newCollect = $this->feeHistory::create([

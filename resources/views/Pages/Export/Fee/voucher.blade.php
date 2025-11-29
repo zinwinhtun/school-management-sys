@@ -112,7 +112,7 @@
         <!-- Header Section -->
         <div class="header">
             <div class="school-name">GLORY</div>
-            <div style="font-size: 10px;">Education Center</div>
+            <div style="font-size: 10px;">Japan Language Center</div>
             <div class="voucher-title">
                 {{ $type == 'collect' ? 'FEE COLLECTION' : 'FEE REFUND' }}
             </div>
@@ -173,10 +173,6 @@
         <!-- Footer -->
         <div class="footer">
             <div class="thank-you">Thank You!</div>
-            <div>Glory Education Center</div>
-            <div style="font-size: 9px; margin-top: 3px;">
-                {{ \Carbon\Carbon::now()->format('d M Y') }}
-            </div>
         </div>
     </div>
 

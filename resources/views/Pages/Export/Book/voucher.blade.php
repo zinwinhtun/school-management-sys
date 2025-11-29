@@ -105,7 +105,7 @@
         <!-- Header Section -->
         <div class="header">
             <div class="school-name">GLORY</div>
-            <div style="font-size: 10px;">Education Center</div>
+            <div style="font-size: 10px;">Japan Language Center</div>
             <div class="voucher-title">BOOK SALE INVOICE</div>
             <div class="timestamp">
                 {{ now()->format('d/m/Y') }}
@@ -162,8 +162,6 @@
         <!-- Footer -->
         <div class="footer">
             <div><strong>Thank You!</strong></div>
-            <div>Glory Education Center</div>
-            <div>{{ now()->format('d M Y') }}</div>
         </div>
 
     </div>

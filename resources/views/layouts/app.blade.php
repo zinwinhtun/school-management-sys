@@ -16,8 +16,12 @@
 
     <!-- Sidebar -->
     <aside class="bg-indigo text-white d-none d-md-flex flex-column justify-between" style="width: 260px;">
-        <div>
-            <div class="p-4 text-center fw-bold fs-5 border-bottom border-indigo-400">GLORY</div>
+        <div class="p-4 text-center border-bottom border-indigo-400">
+    <img src="{{ Vite::asset('resources/images/glory.svg') }}" 
+         alt="GLORY Logo"
+         class="img-fluid"
+         style="max-width: 140px;">
+</div>
             <nav class="mt-4">
                 <a href="{{ route('dashboard') }}" class="d-block py-2 px-4 text-white text-decoration-none hover-bg-indigo">
                     <i class="bi bi-speedometer2 me-2"></i>Dashboard
@@ -96,7 +100,12 @@
     <!-- Mobile Sidebar -->
     <div class="offcanvas offcanvas-start d-md-none" tabindex="-1" id="mobileSidebar">
         <div class="offcanvas-header bg-indigo text-white">
-            <h5 class="offcanvas-title">GLORY</h5>
+            <div class="offcanvas-title">
+                <img src="{{ Vite::asset('resources/images/glory.svg') }}"
+                        alt="GLORY Logo"
+                        class="img-fluid"
+                        style="max-width: 120px; height: auto !important; display:block;">
+            </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
         <div class="offcanvas-body bg-indigo text-white p-0">

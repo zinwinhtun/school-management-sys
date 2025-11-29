@@ -14,12 +14,13 @@
             <div class="card-body p-5">
                 <!-- Logo -->
                 <div class="text-center mb-4">
-                    <i class="bi bi-safe-fill text-primary" style="font-size: 3rem;"></i>
+                    <img src="{{ Vite::asset('resources/images/glory.svg') }}" 
+                         alt="GLORY Logo"
+                         class="img-fluid text-center mx-auto"
+                         style="max-width: 170px; height: auto !important; display:block;">
                 </div>
 
-                <h2 class="text-center h3 fw-bold text-dark mb-4">GLORY</h2>
-
-                <!-- Session Status -->
+                 <!-- Session Status -->
                 @if(session('status'))
                     <div class="alert alert-success alert-dismissible fade show text-center mb-4" role="alert">
                         {{ session('status') }}
@@ -33,11 +34,11 @@
 
                     <!-- Name -->
                     <div class="mb-3">
-                        <label for="name" class="form-label">Name</label>
+                        <label for="name" class="form-label">User Name</label>
                         <input id="name" name="name" type="name" value="{{ old('name') }}"
                             required autofocus
                             class="form-control @error('name') is-invalid @enderror"
-                            placeholder="Enter your name">
+                            placeholder="Enter your user name">
                         @error('name')
                             <div class="invalid-feedback">
                                 {{ $message }}
